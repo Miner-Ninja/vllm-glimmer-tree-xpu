@@ -13,21 +13,33 @@ variable: whether `glimmer_tree_xpu` is installed.
     both baseline and plugin runs (same background load for both)
   - Image: `vllm-xpu-muse-dev:q4tree-hybrid`
   - vLLM: `0.36.0rc1.dev845+g22b45754a`
-  - Model: `muse-glimmer-1.5-30b` (Muse-Glimmer 1.5 30B GPTQ + `muse15-assist-int4` drafter)
+  - Model: `/models/muse` (`muse15-gptq-lmhead`); drafter `/models/draft`
+    (`muse15-assist-int4`); served as `muse-glimmer-1.5-30b`.
   - Server flags:
-    `--dtype bfloat16 --max-model-len 32768 --gpu-memory-utilization 0.93
+    `--served-model-name muse-glimmer-1.5-30b --host 0.0.0.0 --port 8001
+    --dtype bfloat16 --max-model-len 32768 --gpu-memory-utilization 0.93
     --kv-cache-dtype auto --max-num-seqs 8 --max-num-batched-tokens 4096
     --enable-prefix-caching --reasoning-parser muse_glimmer
     --tool-call-parser muse_glimmer --enable-auto-tool-choice
     --trust-remote-code --speculative-config '{"method":"dflash","model":"/models/draft","num_speculative_tokens":15}'`
     (with `--dtype bfloat16` and `--kv-cache-dtype auto`, KV cache is BF16)
+  - Plugin/XPU environment for the plugin run:
+    `GLIMMER_TREE_HYBRID=1 GLIMMER_Q4_TREE=1 GLIMMER_W4A8_MIN_TOKENS=72
+    GLIMMER_TREE_LAUNCH_SLIDING=32,64,8,2,8
+    GLIMMER_TREE_LAUNCH_GLOBAL=32,32,8,2,8 GLIMMER_Q4_TREE_TAU=1.65
+    GLIMMER_Q4_TREE_TAU_SAMPLE=1.65 GLIMMER_Q4_TREE_DEBUG=1
+    ZE_AFFINITY_MASK=0 ONEAPI_DEVICE_SELECTOR=level_zero:0
+    VLLM_TARGET_DEVICE=xpu OMP_NUM_THREADS=4 NEOReadDebugKeys=1
+    EnableDeferBacking=1 HF_HUB_OFFLINE=1 VLLM_WORKER_MULTIPROC_METHOD=spawn`
+    (baseline uses the same flags/environment with `glimmer_tree_xpu` uninstalled).
 - **Baseline:** `glimmer_tree_xpu` uninstalled from the vLLM venv; the separate
   `vllm-fractional-q4` prerequisite remains installed in both runs.
 - **Plugin:** `glimmer_tree_xpu` installed from
   `Miner-Ninja/vllm-glimmer-tree-xpu` commit
   `4d788bfff21f03b168758bc516985f01297b080e` with
   `pip install --no-deps --no-build-isolation`.
-- Dataset: `Aeala/ShareGPT_Vicuna_unfiltered`,
+- Dataset: public Hugging Face dataset
+  [`Aeala/ShareGPT_Vicuna_unfiltered`](https://huggingface.co/datasets/Aeala/ShareGPT_Vicuna_unfiltered),
   file `ShareGPT_V4.3_unfiltered_cleaned_split.json` (ShareGPT V4.3 cleaned split).
 - Workload per concurrency point: `--num-prompts 16`,
   `--sharegpt-output-len 512`, `temperature=1.0`, `ignore-eos`, `seed=0`;
@@ -35,6 +47,34 @@ variable: whether `glimmer_tree_xpu` is installed.
   `vllm bench serve`; it reports medians/means over the 16 requests.
 - Every executed benchmark run completed **16/16 requests, 0 failed**, for
   both baseline and plugin.
+
+## Where to get the dataset
+
+The dataset is public on Hugging Face:
+<https://huggingface.co/datasets/Aeala/ShareGPT_Vicuna_unfiltered/tree/main>.
+
+Download the exact file used for these runs:
+
+```bash
+mkdir -p sharegpt
+hf download Aeala/ShareGPT_Vicuna_unfiltered \
+  ShareGPT_V4.3_unfiltered_cleaned_split.json \
+  --repo-type dataset \
+  --local-dir sharegpt
+```
+
+`hf download` is part of `huggingface_hub` (`pip install huggingface_hub`).
+No token is required for this public dataset. From the benchmark host, put the
+file at the path expected by the server container:
+
+```bash
+docker cp sharegpt/ShareGPT_V4.3_unfiltered_cleaned_split.json \
+  vllm-muse-plugin:/tmp/ShareGPT.json
+```
+
+The command below uses `--dataset-path /tmp/ShareGPT.json` inside the
+container. If the server is launched without a container, pass the local path
+to `ShareGPT_V4.3_unfiltered_cleaned_split.json` instead.
 
 ## Command
 
