@@ -7,12 +7,19 @@ variable: whether `glimmer_tree_xpu` is installed.
 ## Method
 
 - Same machine, same image, same model, same vLLM flags for both runs:
-  - Hardware: 1x Intel Arc Pro B70 (slow slot, PCI `01:00.0`, `ZE_AFFINITY_MASK=0`)
-  - VM: B70 VM `192.168.88.160`
-  - Host load: Qwen4 B-Line was running concurrently on the other B70 during
-    both baseline and plugin runs (same background load for both)
-  - Image: `vllm-xpu-muse-dev:q4tree-hybrid`
-  - vLLM: `0.36.0rc1.dev845+g22b45754a`
+  - Hardware: **1x Intel Arc Pro B70 (32 GB)** passed through to the test VM;
+    guest PCI address `01:00.0`, host link trained at **PCIe 3.0 x4 (8 GT/s,
+    x4)**; `ZE_AFFINITY_MASK=0`
+  - Host CPU: AMD Ryzen 9 5950X, 16 cores / 32 threads
+  - Host motherboard: ASUSTeK ROG STRIX B550-A GAMING (BIOS AMI 3646)
+  - Host RAM: 32 GB DDR4-2133 (4 x 8 GB G.Skill F4-3200C14-8GTZR)
+  - VM: Proxmox Q35/OVMF VM `gpu-node`, 16 vCPUs, 24 GB RAM
+  - Storage: host WD PC SN740 512 GB NVMe SSD; VM has a 320 GB virtual disk
+  - Hypervisor: Proxmox VE 9.3.1, host kernel `7.3.11-1-pve`
+  - VM OS: Ubuntu 26.04.1 LTS, kernel `7.0.0-56-generic`, Docker 29.10.2
+  - Software: single-GPU run (no multi-GPU or tensor parallelism); image
+    `vllm-xpu-muse-dev:q4tree-hybrid`, vLLM
+    `0.36.0rc1.dev845+g22b45754a.xpu`, `glimmer_tree_xpu` 0.1.0
   - Model: `/models/muse` (`muse15-gptq-lmhead`); drafter `/models/draft`
     (`muse15-assist-int4`); served as `muse-glimmer-1.5-30b`.
   - Server flags:
@@ -34,7 +41,7 @@ variable: whether `glimmer_tree_xpu` is installed.
     (baseline uses the same flags/environment with `glimmer_tree_xpu` uninstalled).
 - **Baseline:** `glimmer_tree_xpu` uninstalled from the vLLM venv; the separate
   `vllm-fractional-q4` prerequisite remains installed in both runs.
-- **Plugin:** `glimmer_tree_xpu` installed from
+- **Plugin:** `glimmer_tree_xpu` 0.1.0 installed from
   `Miner-Ninja/vllm-glimmer-tree-xpu` commit
   `4d788bfff21f03b168758bc516985f01297b080e` with
   `pip install --no-deps --no-build-isolation`.
