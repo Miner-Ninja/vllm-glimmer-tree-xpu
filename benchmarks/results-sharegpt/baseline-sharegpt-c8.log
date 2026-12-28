@@ -1,0 +1,57 @@
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x74044fd90880>, trust_remote_code=False, seed=0, num_prompts=16, dataset_name='sharegpt', no_stream=False, dataset_path='/tmp/ShareGPT.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=512, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai-chat', base_url='http://127.0.0.1:8001', host='127.0.0.1', port=8000, endpoint='/v1/chat/completions', header=None, max_concurrency=8, model='muse-glimmer-1.5-30b', input_len=None, output_len=None, tokenizer='/models/muse', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=False, num_warmups=0, profile=False, save_result=True, save_detailed=False, append_result=False, metadata=None, result_dir='/tmp/sharegpt-results', result_filename='baseline-sharegpt-c8.json', ignore_eos=True, self_timed=None, percentile_metrics=None, metric_percentiles='99', goodput=None, request_id_prefix='bench-d7cd12dc-', top_p=None, top_k=None, min_p=None, temperature=1.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: 8
+  0%|          | 0/16 [00:00<?, ?it/s]  6%|▋         | 1/16 [00:12<03:05, 12.36s/it] 12%|█▎        | 2/16 [00:16<01:47,  7.65s/it] 19%|█▉        | 3/16 [00:16<00:55,  4.27s/it] 31%|███▏      | 5/16 [00:18<00:24,  2.21s/it] 38%|███▊      | 6/16 [00:24<00:35,  3.50s/it] 44%|████▍     | 7/16 [00:25<00:23,  2.59s/it] 50%|█████     | 8/16 [00:27<00:19,  2.43s/it] 56%|█████▋    | 9/16 [00:30<00:18,  2.58s/it] 62%|██████▎   | 10/16 [00:35<00:19,  3.28s/it] 69%|██████▉   | 11/16 [00:39<00:17,  3.54s/it] 75%|███████▌  | 12/16 [00:39<00:10,  2.55s/it] 81%|████████▏ | 13/16 [00:40<00:06,  2.10s/it] 88%|████████▊ | 14/16 [00:42<00:03,  1.99s/it] 94%|█████████▍| 15/16 [00:43<00:01,  1.71s/it]100%|██████████| 16/16 [00:43<00:00,  1.30s/it]100%|██████████| 16/16 [00:43<00:00,  2.74s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     16        
+Failed requests:                         0         
+Maximum request concurrency:             8         
+Benchmark duration (s):                  43.77     
+Total input tokens:                      4979      
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.37      
+Output token throughput (tok/s):         187.18    
+Peak output token throughput (tok/s):    323.42    
+Peak concurrent requests:                11.00     
+Total token throughput (tok/s):          300.94    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          621.74    
+Median TTFT (ms):                        667.19    
+P99 TTFT (ms):                           708.08    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          37.28     
+Median TPOT (ms):                        33.31     
+P99 TPOT (ms):                           57.25     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           115.53    
+Median ITL (ms):                         119.28    
+P99 ITL (ms):                            139.16    
+---------------Speculative Decoding---------------
+Acceptance rate (%):                     13.92     
+Acceptance length:                       3.09      
+Drafts:                                  2659      
+Draft tokens:                            39885     
+Accepted tokens:                         5552      
+Verified tokens:                         39885     
+Per-position acceptance (%):
+  Position 0:                            62.96     
+  Position 1:                            38.62     
+  Position 2:                            23.84     
+  Position 3:                            15.83     
+  Position 4:                            11.36     
+  Position 5:                            8.61      
+  Position 6:                            7.22      
+  Position 7:                            6.58      
+  Position 8:                            5.94      
+  Position 9:                            5.49      
+  Position 10:                           5.15      
+  Position 11:                           4.66      
+  Position 12:                           4.36      
+  Position 13:                           4.21      
+  Position 14:                           3.95      
+==================================================
