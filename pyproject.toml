@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glimmer_tree_xpu"
+version = "0.1.0"
+description = "XPU tree verification and hybrid attention plugin for Muse-Glimmer DFlash-2"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[project.entry-points."vllm.general_plugins"]
+glimmer_tree = "glimmer_tree_xpu:register"
+
+[tool.setuptools]
+packages = ["glimmer_tree_xpu"]
